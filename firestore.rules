@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/tx/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['inc', 'desc', 'd', 'v', 'paid', 'cat', 'notes', 'items'])
+        && (!('items' in request.resource.data)
+            || (request.resource.data.items is list && request.resource.data.items.size() <= 30))
+        && request.resource.data.inc is bool
+        && request.resource.data.paid is bool
+        && request.resource.data.v is int
+        && request.resource.data.v > 0
+        && request.resource.data.v < 100000000000
+        && request.resource.data.d is string
+        && request.resource.data.d.size() == 10
+        && request.resource.data.desc is string
+        && request.resource.data.desc.size() <= 200
+        && request.resource.data.cat is string
+        && request.resource.data.cat.size() <= 80
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 600;
+    }
+
+    match /users/{uid}/meta/{doc} {
+      allow read, write: if isOwner(uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
