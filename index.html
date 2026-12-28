@@ -920,22 +920,22 @@ input,select,textarea{color-scheme:dark}
 .payopts .btn{width:100%;min-height:52px;font-size:15px}
 
 /* ===== v7 minimalista ===== */
-.home7{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:26px;padding:10px 2px 8px}
+.home7{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px;padding:6px 2px 8px}
 .h7month{display:flex;align-items:center;justify-content:space-between}
 .h7month .mn2{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600}
 .h7month .ib{width:44px;height:44px}
 .h7bal{text-align:left;padding:6px 2px 0}
 .h7bal .lab{font-size:14px;color:var(--muted)}
-.h7bal .val{font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:4px 0 10px}
+.h7bal .val{font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:4px 0 6px}
 .h7bal .val.neg{color:var(--exp)}
-.h7sum{font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.h7sum{font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
 .h7sum b{color:var(--fg);font-weight:600}
 .h7btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .h7btns button{min-height:64px;border-radius:18px;border:0;font-size:17px;font-weight:700;cursor:pointer}
 .h7btns .br{background:var(--accent);color:var(--on-accent,#06231d)}
 .h7btns .bd{background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
 .h7due h3{font-size:16px;margin:0 0 6px}
-.h7due .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:14px 2px;color:var(--fg);cursor:pointer;font-size:16px}
+.h7due .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 2px;color:var(--fg);cursor:pointer;font-size:16px}
 .h7due .row .l{flex:1;min-width:0}
 .h7due .row .l b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h7due .row .l span{font-size:13px;color:var(--muted);display:block}
@@ -1239,8 +1239,8 @@ function viewHome(){
  var isNow=S.y===now.getFullYear()&&S.m===now.getMonth();
  h+='<div class="home7">';
  h+='<div class="h7month"><span class="mn2"><button class="ib" data-a="mshift" data-v="-1" aria-label="Mês anterior">'+ic('left')+'</button>'+MF[S.m]+' de '+S.y+'<button class="ib" data-a="mshift" data-v="1" aria-label="Próximo mês">'+ic('right')+'</button>'+(isNow?'':'<button class="today" data-a="gotoday">Hoje</button>')+'</span>'+eyeBtn('eye light')+'</div>';
- h+='<section class="h7bal" aria-label="Saldo em conta"><div class="lab">Saldo em conta</div><div class="val'+(bal<0?' neg':'')+'" data-count="'+bal+'">'+m$(bal)+'</div>'
-  +'<div class="h7sum"><span>Recebeu <b class="inc">'+m$(s.ir)+'</b></span><span>Gastou <b class="exp">'+m$(s.ep)+'</b></span><span>Falta pagar <b>'+m$(pendTot)+'</b></span></div></section>';
+ h+='<section class="h7bal" aria-label="Despesa do mês"><div class="lab">Gastou no mês</div><div class="val" data-count="'+s.ep+'">'+m$(s.ep)+'</div>'
+  +'<div class="h7sum"><span>Saldo <b'+(bal<0?' class="exp"':'')+'>'+m$(bal)+'</b></span><span>Recebeu <b class="inc">'+m$(s.ir)+'</b></span><span>Falta pagar <b>'+m$(pendTot)+'</b></span></div></section>';
  h+='<div class="h7btns"><button class="br" data-a="open" data-id="" data-inc="1">+ Receita</button><button class="bd" data-a="open" data-id="" data-inc="0">− Despesa</button></div>';
  h+='<section class="h7due" aria-label="Falta pagar"><h3>Falta pagar</h3>';
  if(!pendAll.length)h+='<div class="h7allok">Tudo pago. Nenhuma conta pendente.</div>';
