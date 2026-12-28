@@ -1012,6 +1012,26 @@ body.home .top .pill.ok{color:#15803D}body.home .top .pill.sync{color:#B45309}bo
 .h7wave{position:absolute;z-index:1;left:0;right:0;bottom:-1px;width:100%;height:58px;display:block;pointer-events:none}
 .h7due{padding-top:24px}
 @media (min-width:900px){.h7top{width:calc(100vw - 252px);margin-left:calc(50% - (100vw - 252px)/2)}}
+
+/* ===== v13: gastos por categoria recolhível na home ===== */
+/* aperto leve pra home fechada continuar cabendo numa tela com a nova seção */
+.h7in{padding-top:10px}
+.h7bal{padding-top:20px}
+.h7sum{margin-top:20px;padding-bottom:44px}
+.h7due{padding-top:16px}
+.h7due .row{padding:9px 2px}
+.h7more{padding:10px 2px}
+.h7cat{margin-top:2px;border-top:1px solid var(--line)}
+.h7catbtn{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:52px;padding:10px 2px;background:transparent;border:0;color:var(--fg);font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.h7catbtn .chev{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--muted);flex:none;transition:transform .38s ease}
+.h7catbtn .chev svg{width:18px;height:18px;transform:rotate(90deg)}
+.h7cat.open .h7catbtn .chev{transform:rotate(180deg)}
+.h7catbody{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s ease,opacity .3s ease}
+.h7cat.open .h7catbody{grid-template-rows:1fr;opacity:1}
+.h7catin{overflow:hidden;min-height:0}
+.h7catpad{padding:2px 2px 18px}
+.h7catpad .empty{padding:16px 0 6px;border:0;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.h7catbody,.h7catbtn .chev{transition:none}}
 </style>
 </head>
 <body>
@@ -1115,7 +1135,7 @@ function logo(cls){var n=++lgN;return '<span class="logo'+(cls?' '+cls:'')+'"><s
 
 var now=new Date();
 var S={y:now.getFullYear(),m:now.getMonth(),tab:0,ct:0,tx:[],cats:defCats(),form:null,ncolor:COLORS[0],ready:false,slow:false,user:null,authReady:false,setup:false,err:'',online:navigator.onLine!==false,pending:false,f:'all',q:'',fp:'month',fx:'',scrollChip:true,undo:null,bud:{},cm:0,plan:{ib:0,rs:0,pd:0},sim:{v:0,n:1},rm:'m',rb:null,hist:{rs:{}},
- part:{},fopen:false,pay:null,hide:lsGet('jd-hide')==='1',theme:(function(){var t=lsGet('jd-theme');return t==='light'||t==='dark'?t:'auto'})(),hc:0,fc:'',sig:'',flash:''};
+ part:{},fopen:false,hcat:false,pay:null,hide:lsGet('jd-hide')==='1',theme:(function(){var t=lsGet('jd-theme');return t==='light'||t==='dark'?t:'auto'})(),hc:0,fc:'',sig:'',flash:''};
 var auth=null,db=null,cloud=null,catsRef=null,budRef=null,planRef=null,histRef=null,partRef=null,unsubs=[],slowTimer=null,seeded=false,toastT=null,flashT=null;
 
 function onErr(e){S.err=(e&&e.code==='permission-denied')?'Sem permissão para salvar. Entre novamente com o Google.':(e&&e.code==='resource-exhausted')?'Limite de uso do Firebase atingido por hoje. Tente novamente mais tarde.':'Não foi possível salvar agora.';render()}
@@ -1307,7 +1327,14 @@ function viewHome(){
   h+=pendAll.slice(0,3).map(function(t){var od=t.d<t0;return '<div style="display:flex;align-items:center;gap:8px"><button class="row" style="flex:1" data-a="open" data-id="'+esc(t.id)+'"><span class="l"><b>'+esc(t.desc)+'</b><span>'+(od?'Venceu em ':'Vence ')+dfmt(t.d).slice(0,5)+'</span>'+partHtml(t)+'</span><b class="exp">'+m$(restOf(t))+'</b></button><button class="pay" data-a="toggle" data-id="'+esc(t.id)+'" aria-label="Pagar: '+esc(t.desc)+'">Pagar</button></div>'}).join('');
   if(pendAll.length>3)h+='<button class="h7more" data-a="gotoext" data-v="pend">Ver todas as '+pendAll.length+' contas</button>';
  }
- h+='</section></div>';
+ h+='</section>';
+ var ge=catSum(l,false);
+ h+='<section class="h7cat'+(S.hcat?' open':'')+'" aria-label="Gastos por categoria">'
+  +'<button class="h7catbtn" data-a="hcat" aria-expanded="'+(!!S.hcat)+'" aria-controls="h7catbody"><span>Gastos por categoria</span><span class="chev" aria-hidden="true">'+ic('right')+'</span></button>'
+  +'<div class="h7catbody" id="h7catbody" role="region" aria-label="Gráfico de gastos por categoria"><div class="h7catin"><div class="h7catpad">'
+  +(ge.length?donut(ge,'Despesas do mês por categoria')+(s.et>0?'<div class="insight">Maior gasto: <b>'+esc(ge[0].n)+'</b> ('+Math.round(100*ge[0].v/s.et)+'% das despesas)</div>':'')
+    :'<div class="empty">Sem despesas em '+MF[S.m].toLowerCase()+' para mostrar por categoria.</div>')
+  +'</div></div></div></section></div>';
  return h}
 
 /* ---------- gráficos ---------- */
@@ -1856,6 +1883,7 @@ document.addEventListener('click',function(e){
  else if(a==='clearf'){S.f='all';S.fx='';S.fc='';S.q='';S.fp='month';render()}
  else if(a==='toggle'){var t=findTx(id);if(t){if(isDone(t)){var c={};for(var k in t)c[k]=t[k];c.paid=false;if(S.part[id]){delete S.part[id];savePart()}saveTx(c);toast('Marcado como pendente')}else{S.pay=id;renderModal()}}}
  else if(a==='fopen'){S.fopen=!S.fopen;render()}
+ else if(a==='hcat'){S.hcat=!S.hcat;var hsec=b.closest('.h7cat');if(hsec){hsec.classList.toggle('open',S.hcat);b.setAttribute('aria-expanded',String(S.hcat))}else render()}
  else if(a==='paybg'){if(e.target!==b)return;S.pay=null;renderModal()}
  else if(a==='payclose'){S.pay=null;renderModal()}
  else if(a==='payall'){var t2=findTx(id);if(t2){var c2={};for(var k2 in t2)c2[k2]=t2[k2];c2.paid=true;if(S.part[id]){delete S.part[id];savePart()}saveTx(c2);S.pay=null;renderModal();toast(t2.inc?'Recebido por completo':'Pago por completo')}}
