@@ -1060,6 +1060,27 @@ body.home .top .pill.ok{color:#15803D}body.home .top .pill.sync{color:#B45309}bo
 .itembody .tot{margin-top:10px}
 .itemlist{max-height:264px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
 @media (prefers-reduced-motion:reduce){.itembody,.itemaccbtn .chev{transition:none}}
+
+/* ===== v15: legenda junta + itens como extrato, adicionar fora da lista ===== */
+.leg{gap:1px;margin-top:10px}
+.leg>div{min-height:29px;padding:3px 0}
+.leg button.legbtn{min-height:30px;padding:3px 8px;border-radius:8px}
+.addout{grid-template-columns:minmax(0,1fr) 104px auto;margin-top:12px}
+.addout .btn{grid-column:auto;min-height:48px;padding:0 14px}
+.addout input{min-height:48px;min-width:0}
+.itemhelp{margin:6px 2px 0;font-size:12px}
+.itemacc{margin-top:10px}
+.itembody .itempad{padding:6px 14px 10px}
+.xlist{max-height:264px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.xrow{display:flex;align-items:baseline;gap:8px;padding:5px 0;font-size:13px;line-height:1.35}
+.xrow .xn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.xrow .xd{flex:1;min-width:14px;border-bottom:1px dotted var(--line);transform:translateY(-3px)}
+.xrow .xv{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.xrow .xx{flex:none;width:26px;height:26px;margin:-4px -6px -4px 0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.xrow .xx svg{width:13px;height:13px}
+.xrow .xx:active{background:var(--surface2);color:var(--fg)}
+.xempty{padding:8px 0 4px;font-size:13px;color:var(--muted)}
+.itembody .tot{margin-top:8px;padding:10px 0 2px;border-top:1px solid var(--line);border-radius:0;background:transparent}
 </style>
 </head>
 <body>
@@ -1197,13 +1218,16 @@ function ago(d){if(d<30)return 'há '+pl(d,'dia','dias');if(d<365)return 'há '+
 function updTot(){var f=S.form;if(!f)return;var b=$('#tot-b'),t=$('#tot-t');if(b)b.textContent=mr$(f.v);if(t)t.textContent=mr$(f.v+sumItems(f.items)+(f.dv||0))}
 function itemsHtml(f){
  var n=f.items.length,tot=sumItems(f.items);
- var h='<div class="itemacc'+(f.iopen?' open':'')+'"><button type="button" class="itemaccbtn" data-a="itoggle" aria-expanded="'+(!!f.iopen)+'" aria-controls="itembody"><span class="itlab">Itens'+(n?' ('+n+')':'')+'</span>'+(n?'<span class="ittot">+ '+mr$(tot)+'</span>':'<span class="ittot">opcional</span>')+'<span class="chev" aria-hidden="true">'+ic('right')+'</span></button>';
- h+='<div class="itembody" id="itembody"><div class="itemin"><div class="itempad">';
- h+='<p class="help" style="margin:0 0 4px">Cada item é somado ao valor acima. Pode digitar e tocar direto em Salvar: o item entra junto.</p>';
- h+='<div class="itemlist">';f.items.forEach(function(it,i){h+='<div class="itm"><span>'+esc(it.n)+'</span><b>+ '+mr$(it.v)+'</b><button type="button" class="ib" data-a="idel" data-v="'+i+'" aria-label="Remover item '+esc(it.n)+'">'+ic('x')+'</button></div>'});h+='</div>';
- h+='<div class="addi"><input type="text" id="f-in" placeholder="Nome do item" maxlength="60" value="'+esc(f.dn||'')+'" aria-label="Nome do item" autocomplete="off"><input type="text" id="f-iv" inputmode="numeric" placeholder="R$ 0,00" value="'+(f.dv?mr$(f.dv):'')+'" aria-label="Valor do item" autocomplete="off"><button type="button" class="btn p s" data-a="iadd">Adicionar</button></div>';
+ /* adicionar fica no formulário, fora do slide da lista */
+ var h='<div class="addi addout"><input type="text" id="f-in" placeholder="Item" maxlength="60" value="'+esc(f.dn||'')+'" aria-label="Nome do item" autocomplete="off"><input type="text" id="f-iv" inputmode="numeric" placeholder="R$ 0,00" value="'+(f.dv?mr$(f.dv):'')+'" aria-label="Valor do item" autocomplete="off"><button type="button" class="btn p s" data-a="iadd">Adicionar</button></div>';
+ h+='<p class="help itemhelp">Cada item é somado ao valor acima. Pode digitar e tocar direto em Salvar: o item entra junto.</p>';
  if(f.ierr)h+='<div class="err" role="alert">'+esc(f.ierr)+'</div>';
- if(n)h+='<div class="tot"><div class="tl"><span>Valor base</span><span id="tot-b">'+mr$(f.v)+'</span></div><div class="tl"><span>'+pl(n,'item','itens')+'</span><span>+ '+mr$(tot)+'</span></div><div class="tt"><span>Total do lançamento</span><b id="tot-t">'+mr$(f.v+tot)+'</b></div></div>';
+ /* slide só com o extrato dos itens já adicionados */
+ h+='<div class="itemacc'+(f.iopen?' open':'')+'"><button type="button" class="itemaccbtn" data-a="itoggle" aria-expanded="'+(!!f.iopen)+'" aria-controls="itembody"><span class="itlab">Itens'+(n?' ('+n+')':'')+'</span>'+(n?'<span class="ittot">+ '+mr$(tot)+'</span>':'<span class="ittot">opcional</span>')+'<span class="chev" aria-hidden="true">'+ic('right')+'</span></button>';
+ h+='<div class="itembody" id="itembody"><div class="itemin"><div class="itempad">';
+ if(n){h+='<div class="xlist">';f.items.forEach(function(it,i){h+='<div class="xrow"><span class="xn">'+esc(it.n)+'</span><span class="xd" aria-hidden="true"></span><span class="xv">+ '+mr$(it.v)+'</span><button type="button" class="xx" data-a="idel" data-v="'+i+'" aria-label="Remover item '+esc(it.n)+'">'+ic('x')+'</button></div>'});h+='</div>';
+  h+='<div class="tot"><div class="tl"><span>Valor base</span><span id="tot-b">'+mr$(f.v)+'</span></div><div class="tl"><span>'+pl(n,'item','itens')+'</span><span>+ '+mr$(tot)+'</span></div><div class="tt"><span>Total do lançamento</span><b id="tot-t">'+mr$(f.v+tot+(f.dv||0))+'</b></div></div>'}
+ else h+='<div class="xempty">Nenhum item ainda. Adicione pelo campo acima.</div>';
  return h+'</div></div></div></div>'}
 function budHtml(){return '<div class="sec">Orçamento mensal</div><section class="card" style="padding:4px 16px"><p class="help" style="padding:10px 0 4px">Defina um limite por categoria e acompanhe em Análise quanto já usou. Deixe em branco para não ter limite.</p>'+S.cats.e.map(function(c,i){return '<div class="crow"><i style="background:'+safeColor(c.c)+'"></i><div>'+esc(c.n)+'</div><input type="text" class="bi" inputmode="numeric" data-bi="'+i+'" placeholder="Sem limite" value="'+(S.bud[c.n]>0?mr$(S.bud[c.n]):'')+'" aria-label="Limite mensal de '+esc(c.n)+'" autocomplete="off"></div>'}).join('')+'</section>'}
 function budChange(el){var c=S.cats.e[+el.dataset.bi];if(!c)return;var v=parseInt(el.value.replace(/\D/g,'').slice(0,9)||'0',10);if(v>0)S.bud[c.n]=v;else{delete S.bud[c.n];el.value=''}saveBud()}
@@ -1853,7 +1877,7 @@ function toast(msg,undo,kind){S.undo=undo||null;$('#toast').innerHTML='<div clas
 function addItem(){readForm();var f=S.form,n=(f.dn||'').trim();
  if(!(f.dv>0)){f.ierr='Informe o valor do item.';renderModal();return}
  if(f.items.length>=30){f.ierr='Limite de 30 itens por lançamento.';renderModal();return}
- f.items.push({n:n||'Item',v:f.dv});f.dn='';f.dv=0;f.ierr='';f.iopen=true;renderModal();var el=$('#f-in');if(el)el.focus()}
+ f.items.push({n:n||'Item',v:f.dv});f.dn='';f.dv=0;f.ierr='';renderModal();var el=$('#f-in');if(el)el.focus()}
 function dupTx(){var t=S.form&&S.form.id&&findTx(S.form.id);if(!t)return;var d=addMonths(t.d,1);
  saveTx(mkTx({id:newId(),inc:t.inc,desc:t.desc,d:d,v:t.v,paid:false,cat:t.cat,notes:t.notes||'',items:t.items}));
  S.y=+d.slice(0,4);S.m=+d.slice(5,7)-1;S.scrollChip=true;S.form=null;S.tab=6;renderModal();render();toast('Duplicado para '+MF[S.m].toLowerCase())}
@@ -1942,7 +1966,7 @@ document.addEventListener('click',function(e){
  else if(a==='rsnap'){snapRs();render()}
  else if(a==='cmode'){S.cm=+v;render();window.scrollTo(0,0)}
  else if(a==='ess'){var cc=S.cats.e[+v];if(cc){cc.ess=!isEss(cc.n);saveCats()}}
- else if(a==='itoggle'){readForm();S.form.iopen=!S.form.iopen;renderModal();if(S.form.iopen){var fi=$('#f-in');if(fi)fi.focus()}}
+ else if(a==='itoggle'){readForm();S.form.iopen=!S.form.iopen;renderModal()}
  else if(a==='iadd'){addItem()}
  else if(a==='idel'){readForm();S.form.items.splice(+v,1);renderModal()}
  else if(a==='fdup'){dupTx()}
